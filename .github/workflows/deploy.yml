@@ -1,0 +1,118 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# GitHub Pages deployment permissions
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one deployment at a time
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Set base path for GitHub Pages
+        run: |
+          # User site (username.github.io) → base is "/"
+          # Project site (username/repo) → base is "/repo/"
+          if [ "${{ github.event.repository.name }}" = "${{ github.repository_owner }}.github.io" ]; then
+            echo "BASE_PATH=/" >> $GITHUB_ENV
+            echo "📌 User site — base path: /"
+          else
+            echo "BASE_PATH=/${{ github.event.repository.name }}/" >> $GITHUB_ENV
+            echo "📌 Project site — base path: /${{ github.event.repository.name }}/"
+          fi
+
+      - name: Build
+        run: npm run build
+
+      - name: Generate static HTML for SPA
+        run: |
+          JS_NAME=$(basename dist/client/assets/index-*.js)
+          CSS_NAME=$(basename dist/client/assets/styles-*.css)
+          BASE="${{ env.BASE_PATH }}"
+
+          echo "📄 JS: assets/$JS_NAME"
+          echo "🎨 CSS: assets/$CSS_NAME"
+
+          # index.html
+          cat > dist/client/index.html << HTMLEOF
+          <!DOCTYPE html>
+          <html lang="vi">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Drone Photogrammetry KTHS — Sổ tay dựng mô hình 3D hiện trường</title>
+            <meta name="description" content="Sổ tay hướng dẫn quy trình bay drone & photogrammetry dựng mô hình 3D hiện trường cho cán bộ Kỹ thuật hình sự." />
+            <meta name="theme-color" content="#0f1b3d" />
+            <link rel="preconnect" href="https://fonts.googleapis.com" />
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+            <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+            <link rel="stylesheet" href="${BASE}assets/${CSS_NAME}" />
+            <script>
+              // Restore path after 404.html redirect
+              (function(){
+                var r = sessionStorage.getItem('gh-redirect');
+                if(r){ sessionStorage.removeItem('gh-redirect'); history.replaceState(null,'',r); }
+              })();
+            </script>
+          </head>
+          <body>
+            <div id="root"></div>
+            <script src="${BASE}assets/${JS_NAME}"></script>
+          </body>
+          </html>
+          HTMLEOF
+
+          # 404.html — SPA fallback for clean URLs
+          cat > dist/client/404.html << HTMLEOF
+          <!DOCTYPE html>
+          <html lang="vi">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Drone Photogrammetry KTHS</title>
+            <script>
+              sessionStorage.setItem('gh-redirect', location.pathname + location.search + location.hash);
+              location.replace('${BASE}');
+            </script>
+          </head>
+          <body></body>
+          </html>
+          HTMLEOF
+
+          echo "✅ index.html + 404.html generated"
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/client
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

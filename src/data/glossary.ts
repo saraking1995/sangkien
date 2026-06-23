@@ -1,0 +1,32 @@
+import type { GlossaryEntry } from "./types";
+
+// Spec section 10 — Thuật ngữ & từ viết tắt.
+export const glossary: GlossaryEntry[] = [
+  { term: "Flycam / UAV", definition: "Unmanned Aerial Vehicle — Thiết bị bay không người lái." },
+  { term: "DJI Air 2S", definition: "Thiết bị bay không người lái với camera 1\" CMOS 20 MP, cảm biến tránh vật cản 4 hướng, dùng cho photogrammetry hiện trường." },
+  { term: "SfM", definition: "Structure from Motion — Kỹ thuật photogrammetry: từ ảnh chụp ước lượng cấu trúc 3D và vị trí camera." },
+  { term: "MVS", definition: "Multi-View Stereo — Tạo đám mây điểm dày đặc từ nhiều ảnh đã căn chỉnh." },
+  { term: "GSD", definition: "Ground Sampling Distance — Khoảng cách giữa 2 tâm điểm ảnh liền kề trên mặt đất (cm/pixel). GSD càng nhỏ, độ phân giải càng cao." },
+  { term: "Overlap", definition: "Tỷ lệ (%) chồng lấn giữa các ảnh liền kề. Overlap trước (front) ≥ 75%; overlap cạnh (side) ≥ 65%." },
+  { term: "Grid", definition: "Kiểu bay lưới — Flycam bay theo hàng ngang cách đều, chụp ảnh phủ toàn bộ khu vực với overlap trước/cạnh đều. Phù hợp cho địa hình bằng phẳng, diện tích lớn." },
+  { term: "Circle / Orbit", definition: "Kiểu bay vòng tròn — Flycam bay vòng quanh đối tượng hoặc tâm điểm (bán kính cố định), chụp ảnh từ nhiều góc liên tục. Phù hợp cho đối tượng đơn lẻ, công trình, tháp, cột." },
+  { term: "Double Grid", definition: "Kiểu bay lưới kép — Bay grid 2 lần với hướng vuông góc nhau (0° và 90°), tăng số ảnh và góc nhìn chéo. Độ chính xác mô hình 3D cao hơn grid đơn, phù hợp cho hiện trường phức tạp, đòi hỏi chi tiết." },
+  { term: "Nadir", definition: "Ảnh chụp thẳng đứng từ trên xuống (góc 90° so với mặt đất)." },
+  { term: "Oblique", definition: "Ảnh chụp xiên (góc 30-60° so với mặt đất) — cần thiết để tái tạo mặt đứng." },
+  { term: "Point Cloud", definition: "Đám mây điểm — Tập hợp hàng triệu điểm 3D (X, Y, Z, màu RGB) tái tạo bề mặt." },
+  { term: "Sparse Point Cloud", definition: "Đám mây điểm thưa — kết quả bước Align Photos." },
+  { term: "Dense Point Cloud", definition: "Đám mây điểm dày đặc — kết quả bước MVS, dùng để tạo lưới." },
+  { term: "Mesh", definition: "Lưới tam giác — Mô hình 3D bề mặt tạo từ đám mây điểm." },
+  { term: "Texture", definition: "Kết cấu hình ảnh phủ lên lưới — cho mô hình 3D có màu sắc thực." },
+  { term: "GCP", definition: "Ground Control Point — Điểm khống chế mặt đất, dùng để gán tọa độ chính xác cho mô hình." },
+  { term: "RTK", definition: "Real-Time Kinematic — Định vị vệ tinh chính xác cao (≤ 2cm) bằng trạm gốc." },
+  { term: "PPK", definition: "Post-Processing Kinematic — Định vị chính xác cao, xử lý sau (không cần kết nối thời gian thực)." },
+  { term: "GNSS", definition: "Global Navigation Satellite System — Hệ thống định vị vệ tinh toàn cầu (GPS + GLONASS + Galileo + BeiDou)." },
+  { term: "RMS Error", definition: "Root Mean Square Error — Sai số trung bình bậc hai, đánh giá độ chính xác căn chỉnh ảnh." },
+  { term: "LAS / LAZ", definition: "Định dạng file lưu trữ point cloud chuẩn (LAS: không nén; LAZ: nén)." },
+  { term: "OBJ / XYZ ", definition: "Các định dạng file mô hình 3D phổ biến." },
+  { term: "KTHS", definition: "Kỹ thuật hình sự." },
+  { term: "PCCC", definition: "Phòng cháy chữa cháy." },
+  { term: "TNGT", definition: "Tai nạn giao thông." },
+  { term: "DEM / DSM / DTM", definition: "Digital Elevation/Surface/Terrain Model — Mô hình số độ cao/bề mặt/địa hình." },
+];
